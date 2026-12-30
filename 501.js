@@ -200,16 +200,15 @@ function lastVisit(player,active){
  }
  if(!darts.length || darts[0].position!==1)return '';
  const end=darts.at(-1);
- const score=end.bust?'Bust (0)':end.start-end.after;
- const line=active?darts.map(d=>label(d.n,d.m)).join(' · ')+' = '+score:
-   end.bust?score:score+' Punkte';
+ const score=end.bust?'0 (Bust)':end.start-end.after;
+ const line=darts.map(d=>label(d.n,d.m)).join(' · ')+' | '+score;
  return '<div class="previous-visit" aria-label="Letzte Aufnahme">'+line+'</div>';
 }
 function renderGame(){
  if(!game)return;
  const p=game.players[game.current];
 
- $('turnName').textContent=p.name;
+
 
  $('scores').innerHTML=game.players.map((x,i)=>{
    const recent=(x.lastThrows||[]).slice(-3).map(v=>String(v).replace(/^S(?=\d)/,''));
@@ -219,8 +218,9 @@ function renderGame(){
      <div class="player-row-main">
        <div class="player-row-name">${esc(x.name)}</div>
        <div class="player-row-dartcount"><strong style="white-space:nowrap">Ø ${legAverage(x)}</strong> · ${x.darts} Darts${x.placement?` · Platz ${x.placement}`:''}</div>
+       ${lastVisit(x,i===game.current&&!x.placement)}
      </div>
-     <div class="dart-stack"><div class="player-row-darts">${recent.map(v=>`<span class="${v.length>3?'long':''}">${esc(v)}</span>`).join('')}</div>${lastVisit(x,i===game.current&&!x.placement)}</div>
+     <div class="dart-stack"><div class="player-row-darts">${recent.map(v=>`<span class="${v.length>3?'long':''}">${esc(v)}</span>`).join('')}</div></div>
      <div class="player-row-score">${x.score}</div>
    </div>`;
  }).join('');
@@ -392,7 +392,7 @@ async function botTurn(){
  botBusy=true;
  const turn=match.dartsTurn;
  while(turn.length<3){
-   await new Promise(r=>setTimeout(r,12));
+   await new Promise(r=>setTimeout(r,160));
    if(game!==match || !botBusy || $('game').hidden)return;
    if(match.finished || match.dartsTurn!==turn || !isActive501(player))break;
    const dart=resolveBot(player);

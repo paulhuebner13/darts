@@ -53,8 +53,8 @@ main{min-height:0;min-width:0}
 .player-list-card{display:grid;grid-template: minmax(0,1fr)/minmax(0,1fr)}
 .player-list{overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:3px}
 .score-row{
- flex:1 0 58px;min-height:58px;
- grid-template-columns:minmax(0,1fr) 41% 18%;
+ flex:1 0 62px;min-height:62px;
+ grid-template-columns:minmax(0,1fr) 42% 17%;
  gap:5px;padding:4px 6px;border-radius:10px;
 }
 .score-row:last-child{border-bottom:0}
@@ -86,7 +86,7 @@ button:active{transform:scale(.97)}
  #game{--key-height:clamp(26px,9dvh,40px);--controls:clamp(28px,9dvh,38px);gap:3px}
  .tool{height:32px}
 
- .score-row{flex-basis:44px;min-height:44px}
+ .score-row{flex-basis:58px;min-height:58px}
 }
 #who{width:100%}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
@@ -100,7 +100,15 @@ small{display:block;color:var(--muted);font-size:13px;margin:3px 0}
 details{border-top:1px solid var(--line);padding:9px 0}
 summary{cursor:pointer;font-weight:700}
 h3{margin:8px 0}
-.dart-stack{min-width:0;height:100%;max-height:92px;display:flex;flex-direction:column;justify-content:center;gap:2px}
-.dart-stack .player-row-darts{min-height:0;flex:0 1 76%}
-.previous-visit{font-size:clamp(10px,2.85vw,12px);line-height:1.15;text-align:center;white-space:nowrap;letter-spacing:-.02em;color:var(--muted)}
+.dart-stack{min-width:0;height:88%;max-height:88px;align-self:center}
+.dart-stack .player-row-darts{height:100%;max-height:none;min-height:0}
+.previous-visit{font-size:clamp(10px,2.8vw,12px);line-height:1.2;color:var(--muted);margin-top:2px;letter-spacing:-.02em;overflow-wrap:anywhere}
 @media(max-width:350px){.previous-visit{font-size:9px}}
+#game .throw-card{background:#dce7f7;border-color:#c3d4ed}
+.throw-card .number-row button{background:#fff;border-color:#ccdaee}
+.throw-card .mult:not(.selected){background:#eff5ff;color:#234d91;border-color:#bdcfe9}
+.throw-card .miss{background:#fff2f2;border-color:#f1cece;color:#b52f42}
+.dark #game .throw-card{background:#1b304d;border-color:#355173}
+.dark .throw-card .number-row button{background:#263f60;border-color:#385473}
+.dark .throw-card .mult:not(.selected){background:#132740;color:#bfdcff;border-color:#405e83}
+.dark .throw-card .miss{background:#402634;color:#ffb6bc;border-color:#684051}
