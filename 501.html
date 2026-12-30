@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111827" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="501.css?v=31" />
+  <link rel="stylesheet" href="501.css?v=49" />
   <link rel="stylesheet" href="mode-nav.css" />
   <title>Darts 501</title>
 </head>
@@ -21,7 +21,12 @@
   <button id="themeToggle" class="icon-button" type="button" aria-label="Hell-/Dunkelmodus umschalten">◐</button>
 </header>
 <main>
+<nav id="tabs"><button data-page="setup" class="on">Spiel</button><button data-page="stats">Statistik</button><button data-page="archive">Verlauf</button></nav>
+<section id="stats" hidden><select id="who" aria-label="Spieler"></select><div id="metrics"></div></section>
+<section id="archive" hidden><button id="exportLegs" class="secondary" style="margin-bottom:8px">JSON exportieren</button><div id="legs"></div></section>
+<section id="detail" hidden></section>
 <section id="setup">
+<button id="resume" class="primary full" hidden>Leg fortsetzen</button>
   <article class="card">
     <div class="heading"><h2>501 · Double Out</h2><span class="badge">501</span></div>
     <div id="lineup" class="empty">Noch niemand ausgewählt.</div>
@@ -76,6 +81,6 @@
   <div id="botStatus" class="card bot-status" hidden>Bot wirft …</div>
 </section>
 </main></div>
-<dialog id="winDialog"><div class="dialog-card"><h2 id="winTitle"></h2><p id="winSummary"></p><button id="continue501Btn" class="primary" hidden>Weiter spielen</button><button id="againBtn" class="primary">Revanche</button><button id="setupBtn" class="secondary">Teilnehmer</button></div></dialog>
-<script src="501.js?v=48"></script>
+<dialog id="winDialog"><div class="dialog-card"><h2 id="winTitle"></h2><p id="winSummary"></p><button id="continue501Btn" class="primary" hidden>Weiter spielen</button><button id="review" class="secondary">Leg ansehen</button><button id="againBtn" class="primary">Revanche</button><button id="setupBtn" class="secondary">Teilnehmer</button></div></dialog>
+<script src="501.js?v=49"></script>
 </body></html>
