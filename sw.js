@@ -1,4 +1,4 @@
-const CACHE_NAME = 'darts-suite-v46';
+const CACHE_NAME = 'darts-suite-v48';
 const ASSETS = [
   './',
   './index.html',
@@ -11,7 +11,7 @@ const ASSETS = [
   './cricket.js','./cricket.js?v=46',
   './501.html',
   './501.css','./501.css?v=31',
-  './501.js','./501.js?v=31',
+  './501.js','./501.js?v=48',
   './foxhunt.html',
   './foxhunt.css','./foxhunt.css?v=45',
   './foxhunt.js','./foxhunt.js?v=45',

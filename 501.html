@@ -49,7 +49,7 @@
 <section id="game" hidden>
   <div class="game-tools">
     <button id="backBtn" class="tool" type="button">←</button>
-    <div id="turnInfo" class="turn-info"></div>
+    <div id="turnInfo" class="turn-info" style="min-width:0"><div id="turnName" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div><div id="checkoutHint" aria-live="polite" style="margin:0;padding:0;border:0;background:none;font-size:14px"></div></div>
     <button id="undoBtn" class="tool" type="button">↶</button>
     <button id="resetBtn" class="tool danger" type="button">↻</button>
   </div>
@@ -71,11 +71,11 @@
     </div>
 
     <button id="missBtn" class="secondary full miss" type="button">Miss</button>
-    <div id="checkoutHint" class="hint"></div>
+
   </article>
   <div id="botStatus" class="card bot-status" hidden>Bot wirft …</div>
 </section>
 </main></div>
 <dialog id="winDialog"><div class="dialog-card"><h2 id="winTitle"></h2><p id="winSummary"></p><button id="continue501Btn" class="primary" hidden>Weiter spielen</button><button id="againBtn" class="primary">Revanche</button><button id="setupBtn" class="secondary">Teilnehmer</button></div></dialog>
-<script src="501.js?v=31"></script>
+<script src="501.js?v=48"></script>
 </body></html>
