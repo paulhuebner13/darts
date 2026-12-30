@@ -28,36 +28,67 @@ button{cursor:pointer}
 #tabs{display:flex;gap:4px;margin-bottom:8px}
 #tabs button{flex:1;background:transparent;color:var(--muted);padding:9px 0;border:none;border-radius:10px;font-weight:750}
 #tabs .on{background:var(--card);color:var(--primary);box-shadow:var(--shadow)}
-.shell:has(#game:not([hidden])){height:100dvh;display:flex;flex-direction:column;padding-bottom:max(6px,env(safe-area-inset-bottom))}
-main{min-height:0;flex:1}
-#game{display:grid;height:100%;grid-template-rows:auto minmax(0,1fr) auto;gap:6px;font-variant-numeric:tabular-nums}
-#game article{margin:0;padding:5px}
+/* Only the live scoreboard is viewport-bound. */
+body:has(#game:not([hidden])){overflow:hidden}
+.shell:has(#game:not([hidden])){
+ height:100vh;height:100dvh;
+ display:grid;grid-template-rows:auto minmax(0,1fr);
+ grid-template-columns:minmax(0,1fr);
+ padding: max(5px,env(safe-area-inset-top)) 7px max(5px,env(safe-area-inset-bottom));
+}
+main{min-height:0;min-width:0}
+#game{
+ --keys:1fr;
+ display:grid;height:100%;min-height:0;gap:6px;
+ grid-template-columns:minmax(0,1fr);
+ grid-template-rows:auto minmax(0,1fr) minmax(185px,var(--keys));
+ font-variant-numeric:tabular-nums;
+}
+#game:has(.score-row:only-child){--keys:2.2fr}
+#game:has(.score-row:nth-child(2):last-child){--keys:1.55fr}
+#game:has(.score-row:nth-child(3):last-child){--keys:1.25fr}
+#game article{margin:0;padding:5px;min-height:0;min-width:0}
 .game-tools{gap:5px}
-#turnName{font-size:18px}
-#checkoutHint{color:var(--primary);font-size:16px!important}
-.player-list-card{min-height:0;display:flex;flex-direction:column}
-.player-list{overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;flex:1;gap:3px}
-.score-row{flex:1 0 clamp(53px,8dvh,72px);max-height:150px;grid-template-columns:minmax(0,1fr) 36% 21%;gap:3px;padding:4px 5px}
-.score-row.current{box-shadow:inset 4px 0 var(--primary);padding-left:9px}
+.tool{height:40px;width:42px}
+.turn-info{font-size:15px;font-weight:550;line-height:1.22}
+#checkoutHint{color:var(--primary);font-weight:600}
+.player-list-card{display:grid;grid-template: minmax(0,1fr)/minmax(0,1fr)}
+.player-list{overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:3px}
+.score-row{
+ flex:1 0 58px;min-height:58px;
+ grid-template-columns:minmax(0,1fr) 41% 18%;
+ gap:5px;padding:4px 6px;border-radius:10px;
+}
+.score-row:last-child{border-bottom:0}
+.score-row.current{box-shadow:inset 3px 0 var(--primary);padding-left:9px}
 .player-row-main{min-width:0}
-.player-row-name{font-size:clamp(16px,4.7vw,22px);font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.player-row-dartcount{font-size:clamp(11px,3vw,14px);color:var(--muted)}
-.player-row-dartcount strong{color:var(--text)}
-.player-row-score{text-align:right;font-size:clamp(27px,8.2vw,44px);font-weight:900;letter-spacing:-.05em}
-.player-row-darts{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
-.player-row-darts span{background:var(--card2);border:1px solid var(--line);border-radius:8px;text-align:center;padding:8px 0;font-size:clamp(12px,3.55vw,18px);font-weight:800}
-.player-row-darts .long{font-size:clamp(10px,2.8vw,15px)}
+.player-row-name{font-size:clamp(14px,4vw,17px);font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player-row-dartcount{font-size:clamp(11px,3vw,13px);line-height:1.25;color:var(--muted);margin-top:2px}
+.player-row-dartcount strong{font-weight:500;color:var(--text)}
+.player-row-score{text-align:right;font-size:clamp(21px,6.1vw,29px);font-weight:550;letter-spacing:-.03em}
+.player-row-darts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;height:76%;min-height:36px;max-height:76px}
+.player-row-darts span{
+ display:grid;place-items:center;background:var(--card2);border:1px solid var(--line);
+ border-radius:9px;font-size:clamp(13px,3.8vw,17px);font-weight:500;
+}
+.player-row-darts .long{font-size:clamp(10px,3vw,13px)}
 .placed-player{opacity:.66}
 .throw-card .heading,#botStatus{display:none}
-.throw-card{display:grid;grid-template-columns:2fr 1fr;gap:5px}
-.number-rows{grid-column:1/-1}
-.number-rows,.number-row,.mult-grid{margin:0;gap:4px}
-.number-row button{min-height:clamp(44px,9dvh,90px);font-size:clamp(20px,6.2vw,32px);padding:0;border-radius:10px}
-.number-row button:last-child[data-n="25"]{font-size:clamp(15px,4.4vw,24px)}
-.mult-grid{grid-template-columns:1fr 1fr}
-.mult,.miss{margin:0;padding:3px;font-size:18px;min-height:clamp(44px,7dvh,64px)}
+.throw-card{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) clamp(42px,7dvh,60px);gap:5px}
+.number-rows{grid-column:1/-1;grid-template-rows:repeat(3,minmax(0,1fr))}
+.number-rows,.number-row,.mult-grid{margin:0;gap:4px;min-height:0}
+.number-row button{min-height:0;font-size:clamp(16px,4.7vw,21px);font-weight:500;padding:0;border-radius:10px}
+.number-row button[data-n="25"]{font-size:15px}
+.mult-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mult,.miss{margin:0;padding:0;font-size:15px;font-weight:550;min-height:0}
 .bot-turn{pointer-events:none;opacity:.72}
 button:active{transform:scale(.97)}
+@media(max-height:500px){
+ #game{grid-template-rows:auto minmax(0,1fr) minmax(124px,1.8fr);gap:3px}
+ .tool{height:32px}
+ .throw-card{grid-template-rows:minmax(0,1fr) 30px}
+ .score-row{flex-basis:44px;min-height:44px}
+}
 #who{width:100%}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
 .tiles div,.leg{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;color:var(--text)}
@@ -70,15 +101,3 @@ small{display:block;color:var(--muted);font-size:13px;margin:3px 0}
 details{border-top:1px solid var(--line);padding:9px 0}
 summary{cursor:pointer;font-weight:700}
 h3{margin:8px 0}
-@media(max-height:560px){.number-row button{min-height:34px}.tool,.mult,.miss{min-height:34px;height:34px}}
-@media(min-height:600px){
- #game:has(.score-row:only-child) .number-row button{min-height:14dvh;font-size:clamp(22px,6.6vw,36px)}
- #game:has(.score-row:only-child) button[data-n="25"]{font-size:clamp(15px,4.4vw,24px)}
- #game:has(.score-row:nth-child(2):last-child) .number-row button{min-height:11dvh}
- .score-row:only-child{max-height:none;grid-template-columns:1fr 28%;grid-template-rows:auto auto;align-content:center;gap:8px}
- .score-row:only-child .player-row-score{font-size:clamp(42px,12vw,70px)}
- .score-row:only-child .player-row-darts{grid-row:2;grid-column:1/-1}
- .score-row:only-child .player-row-darts span{font-size:22px}
- .score-row:only-child .player-row-name{font-size:24px}
- .score-row:only-child .player-row-dartcount{font-size:16px}
-}
