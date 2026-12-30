@@ -188,6 +188,23 @@ $('winDialog').oncancel=e=>e.preventDefault();
 function legAverage(player){
  return player.darts ? (3*(501-player.score)/player.darts).toFixed(2).replace('.',',') : '–';
 }
+function lastVisit(player,active){
+ const turn=player.visits-(active && game.dartsTurn.length ? 1 : 0);
+ if(!turn)return '';
+ const darts=[];
+ for(let i=game.log.length-1;i>=0;i--){
+  const d=game.log[i];
+  if(d.player!==player.id || d.visit!==turn)continue;
+  darts.unshift(d);
+  if(d.position===1)break;
+ }
+ if(!darts.length || darts[0].position!==1)return '';
+ const end=darts.at(-1);
+ const score=end.bust?'Bust (0)':end.start-end.after;
+ const line=active?darts.map(d=>label(d.n,d.m)).join(' · ')+' = '+score:
+   end.bust?score:score+' Punkte';
+ return '<div class="previous-visit" aria-label="Letzte Aufnahme">'+line+'</div>';
+}
 function renderGame(){
  if(!game)return;
  const p=game.players[game.current];
@@ -203,7 +220,7 @@ function renderGame(){
        <div class="player-row-name">${esc(x.name)}</div>
        <div class="player-row-dartcount"><strong style="white-space:nowrap">Ø ${legAverage(x)}</strong> · ${x.darts} Darts${x.placement?` · Platz ${x.placement}`:''}</div>
      </div>
-     <div class="player-row-darts">${recent.map(v=>`<span class="${v.length>3?'long':''}">${esc(v)}</span>`).join('')}</div>
+     <div class="dart-stack"><div class="player-row-darts">${recent.map(v=>`<span class="${v.length>3?'long':''}">${esc(v)}</span>`).join('')}</div>${lastVisit(x,i===game.current&&!x.placement)}</div>
      <div class="player-row-score">${x.score}</div>
    </div>`;
  }).join('');
@@ -429,3 +446,15 @@ $('exportLegs').onclick=()=>{
  link.click();
  setTimeout(()=>URL.revokeObjectURL(link.href),10000);
 };
+
+// Keep the keypad above Android Chrome's visible lower edge.
+if(window.visualViewport){
+ const fit501=()=>{
+  const viewport=window.visualViewport;
+  if(viewport.scale===1){
+   document.documentElement.style.setProperty('--visible501',Math.floor(viewport.height)+'px');
+  }
+ };
+ window.visualViewport.addEventListener('resize',fit501);
+ fit501();
+}
