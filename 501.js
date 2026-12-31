@@ -211,35 +211,42 @@ function renderGame(){
 
 
 
- const liveRanks=new Map(game.players.map((x,i)=>({x,i})).filter(({x})=>!x.placement).sort((a,b)=>a.x.score-b.x.score||a.i-b.i).map(({x,i},rank,active)=>[i,(game.players.length-active.length)+1+active.filter(({x:y})=>y.score<x.score).length]));
- $('scores').innerHTML=game.players.map((x,i)=>{
+ const active=game.players.filter(isActive501).sort((a,b)=>a.score-b.score);
+ const ranks=new Map();
+ active.forEach((p,i)=>{if(!ranks.has(p.score))ranks.set(p.score,game.players.length-active.length+i+1)});
+ const scores=$('scores');
+ const rows=game.players.map((x,i)=>{
    const recent=(x.lastThrows||[]).slice(-3).map(v=>String(v).replace(/^S(?=\d)/,''));
    while(recent.length<3)recent.push('–');
 
    return `<div class="score-row ${i===game.current&&!x.placement?'current':''} ${x.placement?'placed-player':''}" data-player-row="${i}">
      <div class="player-row-main">
-       <div class="player-row-name"><span class="player-name-text">${esc(x.name)}</span><span class="player-rank ${x.placement?'fixed':''}" aria-label="${x.placement?'Endgültiger Platz':'Vorläufiger Platz'} ${x.placement||liveRanks.get(i)}">${x.placement||liveRanks.get(i)}.</span></div>
+       <div class="player-row-name"><span class="player-name-text">${esc(x.name)}</span><span class="player-rank ${x.placement?'fixed':''}" aria-label="${x.placement?'Endgültiger Platz':'Vorläufiger Platz'} ${x.placement||ranks.get(x.score)}">${x.placement||ranks.get(x.score)}.</span></div>
        <div class="player-row-dartcount"><strong style="white-space:nowrap">Ø ${legAverage(x)}</strong> · ${x.darts} Darts</div>
        ${lastVisit(x,i===game.current&&!x.placement)}
      </div>
      <div class="dart-stack"><div class="player-row-darts">${recent.map(v=>`<span class="${v.length>3?'long':''}">${esc(v)}</span>`).join('')}</div></div>
      <div class="player-row-score">${x.score}</div>
    </div>`;
- }).join('');
-
+ });
+ if(scores.children.length!==rows.length){
+  scores.innerHTML=rows.join('');
+ }else{
+  rows.forEach((html,i)=>{
+   if(scores.lastRows?.[i]!==html)scores.children[i].outerHTML=html;
+  });
+ }
+ scores.lastRows=rows;
  renderNumberRows();
 
- document.querySelectorAll('[data-m]').forEach(b=>{
-   b.classList.toggle('selected',+b.dataset.m===mult);
- });
-
+ updateMultiplier();
  const remainingDarts=3-game.dartsTurn.length;
  $('checkoutHint').className='checkout-route';
  $('checkoutHint').textContent=isActive501(p)?checkoutRoute(p.score,remainingDarts):'';
 
  const isBot=p.type==='bot'&&isActive501(p);
  document.querySelector('.throw-card').hidden=false;
- $('botStatus').hidden=!isBot;
+ $('botStatus').hidden=true;
  document.querySelector('.throw-card').classList.toggle('bot-turn',isBot);
 
  $('undoBtn').disabled=isBot||!game.undo.length||game.finished;
@@ -376,7 +383,7 @@ function win(p){
 }
 function throwDart(n,m,source='human',target=null){
  if(!game||game.finished||game.dartsTurn.length>=3)return;let p=game.players[game.current];if(!isActive501(p))return;if(source==='human'&&p.type==='bot')return;
- pushUndo();
+ if(source==='human')pushUndo();
  if(!game.dartsTurn.length){game.turnStart=p.score;p.visits=(p.visits||0)+1}
  let v=n?val(n,m):0;p.darts++;game.dartsTurn.push({n,m,v});p.lastThrows=game.dartsTurn.map(d=>label(d.n,d.m)).slice(-3);let next=p.score-v;
  const bust=next<0||next===1||(next===0&&m!==2);
@@ -393,7 +400,7 @@ async function botTurn(){
  if(!player || player.type!=='bot' || match.finished || !isActive501(player))return;
  botBusy=true;
  const turn=match.dartsTurn;
- while(turn.length<3){
+ while(turn.length<3 && match.dartsTurn===turn && !match.finished && isActive501(player)){
    await new Promise(r=>setTimeout(r,160));
    if(game!==match || !botBusy || $('game').hidden)return;
    if(match.finished || match.dartsTurn!==turn || !isActive501(player))break;
@@ -401,22 +408,42 @@ async function botTurn(){
    throwDart(dart.n,dart.m,'bot',dart.target);
  }
  botBusy=false;
- if(!match.finished)renderGame();
+ if(!match.finished)scheduleBot();
 }
-// Keep feedback visible even when the score updates immediately.
-const keypadFlashTimers = new WeakMap();
-document.querySelector('.throw-card').addEventListener('click', e => {
- const button = e.target.closest('button[data-n],button[data-m],#missBtn');
- if (!button || !game || game.finished || game.players[game.current].type === 'bot') return;
- clearTimeout(keypadFlashTimers.get(button));
- button.classList.remove('key-flash');
- void button.offsetWidth;
- button.classList.add('key-flash');
- keypadFlashTimers.set(button, setTimeout(() => button.classList.remove('key-flash'), 240));
-}, true);
-document.querySelector('.number-rows').onclick=e=>{let b=e.target.closest('[data-n]');if(!b||!game||game.players[game.current].type==='bot')return;let n=+b.dataset.n,m=n===25?Math.min(2,mult):mult;throwDart(n,m);mult=1;if(game&&!game.finished&&game.players[game.current]?.type!=='bot')renderGame()};
-$('missBtn').onclick=()=>{if(game&&game.players[game.current].type!=='bot'){throwDart(null,0);mult=1;if(game&&!game.finished&&game.players[game.current]?.type!=='bot')renderGame()}};
-document.querySelector('.mult-grid').onclick=e=>{let b=e.target.closest('[data-m]');if(b){const chosen=+b.dataset.m;mult=mult===chosen?1:chosen;renderGame()}};
+function canEnter(){
+ return game && !game.finished && !checkingBot() && isActive501(game.players[game.current]);
+}
+function checkingBot(){return game.players[game.current].type==='bot'}
+const flashes=new WeakMap();
+function pulse(key){
+ if(!key.animate)return;
+ flashes.get(key)?.cancel();
+ const color=key.id==='missBtn'?'239,68,68':'59,130,246';
+ const frames=[.29,0].map(alpha=>({boxShadow:'inset 0 0 0 100px rgba('+color+','+alpha+')'}));
+ flashes.set(key,key.animate(frames,{duration:85,easing:'ease-out'}));
+}
+function updateMultiplier(){
+ document.querySelectorAll('[data-m]').forEach(b=>{
+  const selected=Number(b.dataset.m)===mult;
+  b.classList.toggle('selected',selected);
+  b.setAttribute('aria-pressed',String(selected));
+ });
+}
+document.querySelector('.throw-card').onclick=e=>{
+ const key=e.target.closest('button[data-n],button[data-m],#missBtn');
+ if(!key||!canEnter())return;
+ pulse(key);
+ if(key.dataset.m){
+  const choice=Number(key.dataset.m);
+  mult=mult===choice?1:choice;
+  updateMultiplier();
+  return;
+ }
+ const n=Number(key.dataset.n)||null;
+ const m=!n?0:n===25?Math.min(2,mult):mult;
+ mult=1;
+ throwDart(n,m);
+};
 $('undoBtn').onclick=()=>{
  if(!game?.undo.length||botBusy||game.finished)return;
  const stack=game.undo, log=game.log;
