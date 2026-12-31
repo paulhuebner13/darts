@@ -112,3 +112,21 @@ h3{margin:8px 0}
 .dark .throw-card .number-row button{background:#263f60;border-color:#385473}
 .dark .throw-card .mult:not(.selected){background:#132740;color:#bfdcff;border-color:#405e83}
 .dark .throw-card .miss{background:#402634;color:#ffb6bc;border-color:#684051}
+
+/* v54: tactile keypad feedback, without changing layout */
+#game .throw-card button.key-flash,
+#game .throw-card button:active {
+ background:var(--primary); color:#fff; border-color:var(--primary);
+ box-shadow:inset 0 0 0 2px rgba(255,255,255,.28),0 0 9px rgba(59,130,246,.35);
+}
+#game .throw-card #missBtn.key-flash,
+#game .throw-card #missBtn:active {background:#dc2626;color:#fff;border-color:#dc2626;}
+#game .throw-card button.key-flash {animation:key-confirm 240ms ease-out;}
+@keyframes key-confirm {0%{transform:scale(.94)} 100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#game .throw-card button.key-flash{animation:none}}
+
+/* Inline placement: reserve identical space for provisional and final ranks. */
+.player-row-name{display:flex;align-items:center;gap:4px;line-height:1.2}
+.player-name-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.player-rank{flex:none;font-size:.78em;font-weight:500;line-height:1;border:1px solid transparent;border-radius:4px;padding:1px 3px;color:var(--muted);white-space:nowrap}
+.player-rank.fixed{border-color:currentColor;color:var(--text)}

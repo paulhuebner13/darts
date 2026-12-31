@@ -19,6 +19,7 @@ $('addBotBtn').onclick=()=>{lineup.push(bot($('botLevel').value));renderSetup()}
 function newGame(){return{id:uid('501'),log:[],players:lineup.map(p=>({...clone(p),score:501,visits:0,darts:0,lastThrows:[],placement:null})),current:0,dartsTurn:[],turnStart:501,undo:[],placements:[],finished:false,startedAt:Date.now()}}
 function label(n,m){if(!n||!m)return'Miss';if(n===25)return m===2?'DBull':'Bull';return`${m===3?'T':m===2?'D':''}${n}`}
 function renderNumberRows(){
+ if($('numbersRow1').children.length)return;
  $('numbersRow1').innerHTML=[1,2,3,4,5,6,7].map(n=>`<button data-n="${n}" type="button">${n}</button>`).join('');
  $('numbersRow2').innerHTML=[8,9,10,11,12,13,14].map(n=>`<button data-n="${n}" type="button">${n}</button>`).join('');
  $('numbersRow3').innerHTML=[15,16,17,18,19,20,25].map(n=>`<button data-n="${n}" type="button">${n===25?'Bull':n}</button>`).join('');
@@ -210,14 +211,15 @@ function renderGame(){
 
 
 
+ const liveRanks=new Map(game.players.map((x,i)=>({x,i})).filter(({x})=>!x.placement).sort((a,b)=>a.x.score-b.x.score||a.i-b.i).map(({x,i},rank,active)=>[i,(game.players.length-active.length)+1+active.filter(({x:y})=>y.score<x.score).length]));
  $('scores').innerHTML=game.players.map((x,i)=>{
    const recent=(x.lastThrows||[]).slice(-3).map(v=>String(v).replace(/^S(?=\d)/,''));
    while(recent.length<3)recent.push('–');
 
    return `<div class="score-row ${i===game.current&&!x.placement?'current':''} ${x.placement?'placed-player':''}" data-player-row="${i}">
      <div class="player-row-main">
-       <div class="player-row-name">${esc(x.name)}</div>
-       <div class="player-row-dartcount"><strong style="white-space:nowrap">Ø ${legAverage(x)}</strong> · ${x.darts} Darts${x.placement?` · Platz ${x.placement}`:''}</div>
+       <div class="player-row-name"><span class="player-name-text">${esc(x.name)}</span><span class="player-rank ${x.placement?'fixed':''}" aria-label="${x.placement?'Endgültiger Platz':'Vorläufiger Platz'} ${x.placement||liveRanks.get(i)}">${x.placement||liveRanks.get(i)}.</span></div>
+       <div class="player-row-dartcount"><strong style="white-space:nowrap">Ø ${legAverage(x)}</strong> · ${x.darts} Darts</div>
        ${lastVisit(x,i===game.current&&!x.placement)}
      </div>
      <div class="dart-stack"><div class="player-row-darts">${recent.map(v=>`<span class="${v.length>3?'long':''}">${esc(v)}</span>`).join('')}</div></div>
@@ -401,6 +403,17 @@ async function botTurn(){
  botBusy=false;
  if(!match.finished)renderGame();
 }
+// Keep feedback visible even when the score updates immediately.
+const keypadFlashTimers = new WeakMap();
+document.querySelector('.throw-card').addEventListener('click', e => {
+ const button = e.target.closest('button[data-n],button[data-m],#missBtn');
+ if (!button || !game || game.finished || game.players[game.current].type === 'bot') return;
+ clearTimeout(keypadFlashTimers.get(button));
+ button.classList.remove('key-flash');
+ void button.offsetWidth;
+ button.classList.add('key-flash');
+ keypadFlashTimers.set(button, setTimeout(() => button.classList.remove('key-flash'), 240));
+}, true);
 document.querySelector('.number-rows').onclick=e=>{let b=e.target.closest('[data-n]');if(!b||!game||game.players[game.current].type==='bot')return;let n=+b.dataset.n,m=n===25?Math.min(2,mult):mult;throwDart(n,m);mult=1;if(game&&!game.finished&&game.players[game.current]?.type!=='bot')renderGame()};
 $('missBtn').onclick=()=>{if(game&&game.players[game.current].type!=='bot'){throwDart(null,0);mult=1;if(game&&!game.finished&&game.players[game.current]?.type!=='bot')renderGame()}};
 document.querySelector('.mult-grid').onclick=e=>{let b=e.target.closest('[data-m]');if(b){const chosen=+b.dataset.m;mult=mult===chosen?1:chosen;renderGame()}};
